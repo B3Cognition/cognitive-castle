@@ -78,11 +78,11 @@ gh run watch
 
 ## Manual retry
 
-If the publish job fails after fixing something (e.g. a Trusted
-Publisher configuration mistake), retry without cutting a new release:
+After correcting a publishing configuration error, retry with the same tag.
+Use a tag that includes the wheel metadata check:
 
 ```bash
-gh workflow run publish.yml --field tag=v3.4.0
+gh workflow run publish.yml --field tag=vX.Y.Z
 ```
 
 The workflow re-runs against that tag's checkout.
