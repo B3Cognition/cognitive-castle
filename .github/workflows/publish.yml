@@ -60,7 +60,9 @@ jobs:
         run: python -m build
 
       - name: Twine check
-        run: python -m twine check dist/*
+        run: |
+          python -m twine check dist/*
+          python scripts/check_wheel_metadata.py dist/*.whl
 
       - name: Upload built artifacts for the publish job
         uses: actions/upload-artifact@v7

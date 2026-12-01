@@ -10,9 +10,12 @@ cognitive_castle imports — so that module-level initialisations (e.g.
 instead of the real user profile.
 """
 
+import hashlib
 import os
+import re
 import shutil
 import tempfile
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 # ── Isolate HOME before any cognitive_castle imports ──────────────────────────
@@ -27,9 +30,7 @@ os.environ["USERPROFILE"] = _session_tmp
 os.environ["HOMEDRIVE"] = os.path.splitdrive(_session_tmp)[0] or "C:"
 os.environ["HOMEPATH"] = os.path.splitdrive(_session_tmp)[1] or _session_tmp
 
-# Preserve access to the user's HuggingFace model cache so tests reuse downloaded
-# weights (bge-m3 is ~570 MB; re-downloading per session is prohibitive). HOME
-# isolation above still protects everything else.
+# Keep the cache available for explicitly selected real-model tests and benchmarks.
 _original_env["HF_HOME"] = os.environ.get("HF_HOME")
 _real_home = _original_env.get("HOME")
 if _real_home:
@@ -42,6 +43,42 @@ import pytest  # noqa: E402
 
 from cognitive_castle.config import CognitiveCastleConfig  # noqa: E402
 from cognitive_castle.knowledge_graph import KnowledgeGraph  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def retrieval_models(request, monkeypatch):
+    """Keep normal storage and retrieval tests independent of model weights."""
+    if any(
+        request.node.get_closest_marker(marker)
+        for marker in ("model_integration", "benchmark", "stress")
+    ):
+        return
+
+    from cognitive_castle import embedding, reranker
+
+    def terms(text):
+        return re.findall(r"\w+", text.casefold())
+
+    def embed(texts, device="auto"):
+        dim = CognitiveCastleConfig().embedder_dim
+        vectors = []
+        for text in texts:
+            vector = [0.0] * dim
+            for term in terms(text) or [""]:
+                digest = hashlib.blake2b(term.encode(), digest_size=8).digest()
+                vector[int.from_bytes(digest, "big") % dim] += 1.0
+            vectors.append(vector)
+        return vectors
+
+    def predict(pairs):
+        scores = []
+        for query, document in pairs:
+            query_terms = set(terms(query))
+            scores.append(len(query_terms.intersection(terms(document))) / max(1, len(query_terms)))
+        return scores
+
+    monkeypatch.setattr(embedding, "embed_texts", embed)
+    monkeypatch.setattr(reranker, "_get_reranker", lambda *_: SimpleNamespace(predict=predict))
 
 
 @pytest.fixture(autouse=True)

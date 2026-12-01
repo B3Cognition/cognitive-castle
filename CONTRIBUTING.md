@@ -10,7 +10,9 @@ git clone https://github.com/<your-username>/cognitive-castle.git
 cd cognitive-castle
 git remote add upstream https://github.com/B3Cognition/cognitive-castle.git
 
-pip install -e ".[dev]"    # installs with dev dependencies (pytest, build, twine)
+python3 -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements-nlp.txt -e ".[dev]"
 ```
 
 ## Running Tests
@@ -19,7 +21,19 @@ pip install -e ".[dev]"    # installs with dev dependencies (pytest, build, twin
 pytest tests/ -v
 ```
 
-All tests must pass before submitting a PR. Tests should run without API keys or network access.
+After installing dependencies, the standard suite uses deterministic test
+embeddings and reranker scores and needs no model weights or API keys. It
+still exercises real LanceDB indexing, filtering and vector queries.
+
+CI also verifies vector search against a pinned revision of `BAAI/bge-m3`.
+To run that check locally, allow Hugging Face downloads and run:
+
+```bash
+python -m pytest -v -m model_integration tests/test_real_vector_search.py
+```
+
+The first run downloads about 2.3 GB of model weights. Later runs reuse the
+local Hugging Face cache.
 
 CI measures Castle's own Python modules with an 85% coverage threshold from
 `pyproject.toml`. The vendored upstream package in `cognitive_castle/understanding/`
@@ -76,7 +90,11 @@ assets/             ← logo + brand
 
 ## Good First Issues
 
-Check the [Issues](https://github.com/B3Cognition/cognitive-castle/issues) tab. Great starting points:
+Check [good first issues](https://github.com/B3Cognition/cognitive-castle/labels/good%20first%20issue)
+or open an issue for the small change you want to work on. To get oriented,
+run `python -m pytest tests/test_cli_memory_workflows.py -q`. On macOS, try
+`python examples/memory_recall.py` to see the pipeline interface run against
+synthetic data. Great starting points:
 
 - **New chat formats**: Add import support for Cursor, Copilot, or other AI tool exports
 - **Room detection**: Improve pattern matching in `room_detector_local.py`
