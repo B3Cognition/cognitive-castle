@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main, develop]
 
+env:
+  HF_HUB_OFFLINE: '1'
+  TRANSFORMERS_OFFLINE: '1'
+
 jobs:
   test-linux:
     runs-on: ubuntu-latest
@@ -73,16 +77,35 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
 
+  real-vector-search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HF_HUB_OFFLINE: '0'
+      TRANSFORMERS_OFFLINE: '0'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/huggingface/hub
+          key: castle-bge-m3-${{ hashFiles('tests/test_real_vector_search.py') }}
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -v -m model_integration tests/test_real_vector_search.py
+
   coverage:
     # Platform-specific implementations are measured on their supported hosts.
     # Keep the repository's 85% gate on the union, after every test job passes.
-    needs: [test-linux, test-windows, test-macos]
+    needs: [test-linux, test-windows, test-macos, real-vector-search]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require all platform tests to pass
-        if: ${{ needs.test-linux.result != 'success' || needs.test-windows.result != 'success' || needs.test-macos.result != 'success' }}
+      - name: Require platform and real vector tests to pass
+        if: ${{ needs.test-linux.result != 'success' || needs.test-windows.result != 'success' || needs.test-macos.result != 'success' || needs.real-vector-search.result != 'success' }}
         run: exit 1
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

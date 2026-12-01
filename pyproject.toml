@@ -82,11 +82,12 @@ quote-style = "double"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-m 'not benchmark and not slow and not stress'"
+addopts = "-m 'not benchmark and not slow and not stress and not model_integration'"
 markers = [
     "benchmark: scale/performance benchmark tests",
     "slow: tests that take more than 30 seconds",
     "stress: destructive scale tests (100K+ drawers)",
+    "model_integration: integration with explicitly provisioned real model weights",
 ]
 
 [tool.coverage.run]

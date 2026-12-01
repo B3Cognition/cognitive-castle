@@ -6,6 +6,11 @@ import cognitive_castle.embedding as embedding
 
 
 @pytest.fixture(autouse=True)
+def retrieval_models():
+    """Exercise the actual embedding adapter with test-specific model doubles."""
+
+
+@pytest.fixture(autouse=True)
 def isolate_embedding_state(monkeypatch):
     if hasattr(embedding, "_EF_CACHE"):
         monkeypatch.setattr(embedding, "_EF_CACHE", {})

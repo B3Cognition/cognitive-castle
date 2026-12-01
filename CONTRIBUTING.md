@@ -21,9 +21,19 @@ python -m pip install -r requirements-nlp.txt -e ".[dev]"
 pytest tests/ -v
 ```
 
-Tests need no API keys. The full suite includes project mining and legacy
-search and may fetch embedding weights when models are missing from the
-local cache. The [first-issue checks](#good-first-issues) use synthetic data.
+After installing dependencies, the standard suite uses deterministic test
+embeddings and reranker scores and needs no model weights or API keys. It
+still exercises real LanceDB indexing, filtering and vector queries.
+
+CI also verifies vector search against a pinned revision of `BAAI/bge-m3`.
+To run that check locally, allow Hugging Face downloads and run:
+
+```bash
+python -m pytest -v -m model_integration tests/test_real_vector_search.py
+```
+
+The first run downloads about 2.3 GB of model weights. Later runs reuse the
+local Hugging Face cache.
 
 CI measures Castle's own Python modules with an 85% coverage threshold from
 `pyproject.toml`. The vendored upstream package in `cognitive_castle/understanding/`
