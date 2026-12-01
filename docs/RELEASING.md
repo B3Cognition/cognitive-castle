@@ -70,7 +70,9 @@ gh run watch
 1. Checks out the tag
 2. Verifies `cognitive_castle/version.py` matches the tag
 3. Builds an sdist + wheel with `python -m build`
-4. Runs `twine check dist/*` for metadata sanity
+4. Runs `twine check dist/*` and verifies that the wheel declares no direct URL
+   dependencies. Install the optional spaCy model separately with
+   `requirements-nlp.txt`.
 5. Uploads with `pypa/gh-action-pypi-publish` using OIDC — no API
    token stored in the repo
 

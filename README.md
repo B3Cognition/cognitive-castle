@@ -131,6 +131,25 @@ Full attribution and per-component credit in
 
 ## Quickstart
 
+### Try exact recall in a pipeline
+
+On macOS with Python 3.10 or later, run the disposable example from a clone:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install '.[memory]'
+python examples/memory_recall.py
+```
+
+The example calls the installed CLI to store a synthetic project decision,
+recall its source ID, and read the complete quote with SHA-256 verification.
+It uses a temporary SQLite palace with no model downloads or credentials.
+The [memory guide](docs/unified-memory.md) explains how to set up a trusted
+host for persistent use.
+
+### Search a project archive with embeddings
+
 ```bash
 # 1. Install from source (PyPI package coming soon)
 git clone https://github.com/B3Cognition/cognitive-castle.git
@@ -375,8 +394,11 @@ The plugin registers the hooks, but delivery, trust settings, process failures, 
 
 ## Requirements
 
-- Python 3.9+
+- Python 3.10+
 - LanceDB (installed automatically)
+- The English spaCy model is optional for language metrics. To add it from
+  this checkout, run
+  `python -m pip install -r requirements-nlp.txt`.
 - Approximately 2.3 GB for the default embedding model weights (`BAAI/bge-m3`); inference needs additional RAM or VRAM depending on device, inputs, and runtime.
 - Additional disk space for drawers, indexes, graph data, and retained source revisions. Palace storage grows with imported history; 2.3 GB is not a database size limit.
 

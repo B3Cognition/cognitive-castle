@@ -14,7 +14,6 @@ classifiers = [
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -26,7 +25,6 @@ dependencies = [
     "lancedb>=0.20",
     "sentence-transformers>=3.0",
     "spacy>=3.0.0",
-    "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
     "pyarrow>=14.0",
     "pyyaml>=6.0,<7",
     "tomli>=2.0.0; python_version < '3.11'",
@@ -36,13 +34,18 @@ dependencies = [
 castle      = "cognitive_castle.entrypoint:main"
 castle-mcp  = "cognitive_castle.mcp_server:main"
 
+[project.urls]
+Repository = "https://github.com/B3Cognition/cognitive-castle"
+Documentation = "https://github.com/B3Cognition/cognitive-castle#quickstart"
+Issues = "https://github.com/B3Cognition/cognitive-castle/issues"
+
 [project.entry-points."cognitive_castle.backends"]
 lancedb = "cognitive_castle.backends.lancedb_backend:LanceDBBackend"
 
 [project.entry-points."cognitive_castle.sources"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff==0.17.3", "psutil>=5.9"]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff==0.15.12", "psutil>=5.9"]
 memory = ["psutil>=5.9"]
 history = ["psutil>=5.9", "pylance==4.0.1"]
 spellcheck = ["autocorrect>=2.0"]
@@ -51,14 +54,11 @@ dml    = ["onnxruntime-directml>=1.16"]
 coreml = ["onnxruntime>=1.16"]
 
 [dependency-groups]
-dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff==0.17.3", "psutil>=5.9"]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff==0.15.12", "psutil>=5.9"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-[tool.hatch.metadata]
-allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["cognitive_castle"]
