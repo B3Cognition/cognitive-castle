@@ -487,20 +487,34 @@ def test_system_pressure_prevents_reader_spawn(monkeypatch):
 @macos_native
 def test_system_pressure_stops_running_reader(tmp_path, monkeypatch):
     sources = _sources()
-    checks = iter([True, False])
-    monkeypatch.setattr(sources, "_pressure_ok", lambda: next(checks, False), raising=False)
     pidfile = tmp_path / "pressure-reader.pid"
+    reader_pid = None
+
+    def pressure_ok():
+        nonlocal reader_pid
+        if not pidfile.exists():
+            return True
+        reader_pid = int(pidfile.read_text())
+        assert _alive(reader_pid), "reader must be running when pressure changes"
+        return False
+
+    monkeypatch.setattr(sources, "_pressure_ok", pressure_ok, raising=False)
     command = [
         sys.executable,
         "-I",
         "-c",
-        f'import os,time;open({str(pidfile)!r},"w").write(str(os.getpid()));time.sleep(30)',
+        (
+            "import os,time; from pathlib import Path;"
+            f"ready=Path({str(pidfile)!r});pending=ready.with_suffix('.tmp');"
+            "pending.write_text(str(os.getpid()));pending.replace(ready);time.sleep(30)"
+        ),
     ]
     fd = sources._admission()
     try:
-        result = sources._supervise({}, fd, worker_command=command, deadline=1)
+        result = sources._supervise({}, fd, worker_command=command, deadline=3)
         assert result == {"status": "unavailable", "reason": "system_pressure_unavailable"}
-        _wait_for(lambda: pidfile.exists() and not _alive(int(pidfile.read_text())))
+        assert reader_pid is not None
+        _wait_for(lambda: not _alive(reader_pid))
     finally:
         os.close(fd)
 
